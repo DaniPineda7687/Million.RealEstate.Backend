@@ -22,17 +22,17 @@ public class DeletePropertyHandler : IRequestHandler<DeletePropertyCommand, Resu
     {
         try
         {
+            var currentOwnerId = _currentUserService.OwnerIdFromToken;
+            if (currentOwnerId == null)
+            {
+                return ResultExtensions.Unauthorized("Owner ID not found in token");
+            }
+
             var property = await _propertyRepository.GetByIdAsync(request.PropertyId, cancellationToken);
             
             if (property == null)
             {
                 return ResultExtensions.NotFound($"Property with ID {request.PropertyId} not found");
-            }
-
-            var currentOwnerId = _currentUserService.OwnerIdFromToken;
-            if (currentOwnerId == null)
-            {
-                return ResultExtensions.Unauthorized("Owner ID not found in token");
             }
 
             if (property.OwnerId != currentOwnerId)
