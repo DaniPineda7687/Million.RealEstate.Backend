@@ -47,7 +47,6 @@ public class CreatePropertyHandler : IRequestHandler<CreatePropertyCommand, Resu
                 request.Description,
                 request.Address,
                 request.Price,
-                request.Size,
                 request.Year,
                 ownerId.Value
             );

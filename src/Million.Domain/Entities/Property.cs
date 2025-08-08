@@ -47,7 +47,7 @@ public class Property
     public IList<PropertyTrace> Traces { get; private init; } = new List<PropertyTrace>();
 
     public static Property Create(string name, string description, string address, 
-                                 decimal price, decimal size, int year, Guid ownerId)
+                                 decimal price, int year, Guid ownerId)
     {
         var codeInternal = $"PROP-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         return new Property(Guid.NewGuid(), ownerId, name, address, price, codeInternal, year, description);
@@ -58,5 +58,22 @@ public class Property
         if (newPrice < 0)
             throw new ArgumentOutOfRangeException(nameof(newPrice), "Price cannot be negative");
         Price = newPrice;
+    }
+
+    public void UpdateDetails(string name, string description, string address, 
+                             decimal price, int year)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Name is required", nameof(name));
+        if (string.IsNullOrWhiteSpace(address))
+            throw new ArgumentException("Address is required", nameof(address));
+        if (price < 0)
+            throw new ArgumentOutOfRangeException(nameof(price), "Price cannot be negative");
+
+        Name = name;
+        Description = description ?? string.Empty;
+        Address = address;
+        Price = price;
+        Year = year;
     }
 }

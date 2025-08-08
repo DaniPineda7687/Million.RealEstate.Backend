@@ -160,7 +160,6 @@ public class DatabaseSeeder : IDatabaseSeeder
                 "Hermosa casa de 3 pisos con acabados de lujo, ubicada en el exclusivo sector norte de la ciudad. Cuenta con jardín privado y garaje para 2 vehículos.",
                 "Calle 127 #15-23, Zona Norte, Bogotá",
                 850000000m,
-                280m,
                 2018,
                 owners[0].Id
             ),
@@ -169,7 +168,6 @@ public class DatabaseSeeder : IDatabaseSeeder
                 "Moderno apartamento en piso 18 con vista panorámica a toda la ciudad. Acabados premium y ubicación privilegiada en el centro financiero.",
                 "Carrera 11 #93-45, Chapinero, Bogotá",
                 650000000m,
-                120m,
                 2020,
                 owners[1].Id
             ),
@@ -178,7 +176,6 @@ public class DatabaseSeeder : IDatabaseSeeder
                 "Espectacular casa campestre con piscina, zona BBQ y amplios jardines. Perfecta para descanso familiar en las afueras de la ciudad.",
                 "Vereda Los Pinos, Km 5 Vía La Calera",
                 1200000000m,
-                450m,
                 2015,
                 owners[2].Id
             ),
@@ -187,7 +184,6 @@ public class DatabaseSeeder : IDatabaseSeeder
                 "Exclusivo penthouse de dos niveles con terraza privada, jacuzzi y vista 360°. Lo máximo en elegancia y comodidad urbana.",
                 "Avenida 19 #103-85, Zona Rosa, Bogotá",
                 2100000000m,
-                350m,
                 2021,
                 owners[0].Id
             ),
@@ -196,7 +192,6 @@ public class DatabaseSeeder : IDatabaseSeeder
                 "Encantadora casa colonial restaurada en el corazón del centro histórico. Conserva su arquitectura original con comodidades modernas.",
                 "Calle 12 #3-45, La Candelaria, Bogotá",
                 450000000m,
-                180m,
                 1952,
                 owners[1].Id
             ),
@@ -205,7 +200,6 @@ public class DatabaseSeeder : IDatabaseSeeder
                 "Cómodo apartamento de 3 habitaciones en conjunto residencial con zonas comunes completas: piscina, gimnasio y salón social.",
                 "Carrera 68D #25B-78, Kennedy, Bogotá",
                 320000000m,
-                95m,
                 2019,
                 owners[0].Id
             )

@@ -181,21 +181,28 @@ public class PropertiesController : ControllerBase
     }
 
     /// <summary>
-    /// Actualizar el precio de una propiedad existente
+    /// Actualizar una propiedad existente
     /// </summary>
     /// <param name="id">ID de la propiedad</param>
-    /// <param name="request">Datos del precio de la propiedad</param>
+    /// <param name="request">Datos actualizados de la propiedad</param>
     /// <returns>Resultado de la operación</returns>
-    [HttpPut("{id:guid}/price")]
+    [HttpPut("{id:guid}")]
     [Authorize(Roles = UserRoles.Owner)]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult> UpdatePropertyPrice(Guid id, [FromBody] UpdatePropertyPriceRequest request)
+    public async Task<ActionResult> UpdateProperty(Guid id, [FromBody] UpdatePropertyRequest request)
     {
-        var command = new UpdatePropertyPriceCommand(id, request.NewPrice);
+        var command = new UpdatePropertyCommand(
+            id, 
+            request.Name, 
+            request.Description, 
+            request.Address, 
+            request.Price, 
+            request.Year);
+        
         var result = await _mediator.Send(command);
         
         if (result.IsFailed)
@@ -212,13 +219,52 @@ public class PropertiesController : ControllerBase
         return Ok(new
         {
             success = true,
-            message = "Property price updated successfully",
+            message = "Property updated successfully",
+            statusCode = 200
+        });
+    }
+
+    /// <summary>
+    /// Eliminar una propiedad existente
+    /// </summary>
+    /// <param name="id">ID de la propiedad</param>
+    /// <returns>Resultado de la operación</returns>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = UserRoles.Owner)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult> DeleteProperty(Guid id)
+    {
+        var command = new DeletePropertyCommand(id);
+        var result = await _mediator.Send(command);
+        
+        if (result.IsFailed)
+        {
+            var statusCode = result.GetStatusCode();
+            return StatusCode(statusCode, new
+            {
+                success = false,
+                error = result.GetFirstErrorMessage(),
+                statusCode = statusCode
+            });
+        }
+
+        return Ok(new
+        {
+            success = true,
+            message = "Property deleted successfully",
             statusCode = 200
         });
     }
 }
 
-public class UpdatePropertyPriceRequest
+public class UpdatePropertyRequest
 {
-    public decimal NewPrice { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string Address { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+    public int Year { get; set; }
 }

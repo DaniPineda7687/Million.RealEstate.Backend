@@ -28,12 +28,6 @@ public class CreatePropertyValidator : AbstractValidator<CreatePropertyCommand>
             .LessThanOrEqualTo(99999999999m)
             .WithMessage("Price cannot exceed 99,999,999,999");
 
-        RuleFor(x => x.Size)
-            .GreaterThan(0)
-            .WithMessage("Size must be greater than 0")
-            .LessThanOrEqualTo(999999)
-            .WithMessage("Size cannot exceed 999,999 square meters");
-
         RuleFor(x => x.Year)
             .GreaterThan(1800)
             .WithMessage("Year must be greater than 1800")

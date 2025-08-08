@@ -8,7 +8,6 @@ public record CreatePropertyCommand(
     string Description,
     string Address,
     decimal Price,
-    decimal Size,
     int Year,
     List<string>? Images = null
 ) : IRequest<Result<Guid>>;

@@ -52,6 +52,7 @@ public class SearchPropertiesHandler : IRequestHandler<SearchPropertiesQuery, Re
                     property.OwnerId,
                     owner?.Name ?? "Unknown",
                     property.Name,
+                    property.Description,
                     property.Address,
                     property.Price,
                     property.CodeInternal,
