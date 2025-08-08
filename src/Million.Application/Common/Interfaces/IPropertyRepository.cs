@@ -6,7 +6,6 @@ namespace Million.Application.Common.Interfaces;
 public interface IPropertyRepository
 {
     Task<Property?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
-    Task<Property?> GetByIdWithDetailsAsync(Guid id, CancellationToken cancellationToken = default);
     Task<IEnumerable<Property>> GetAllAsync(CancellationToken cancellationToken = default);
     Task<IEnumerable<Property>> SearchAsync(
         string? name = null, 
