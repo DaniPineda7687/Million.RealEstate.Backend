@@ -11,25 +11,35 @@ public class CreatePropertyHandler : IRequestHandler<CreatePropertyCommand, Resu
     private readonly IPropertyRepository _propertyRepository;
     private readonly IOwnerRepository _ownerRepository;
     private readonly IPropertyImageRepository _propertyImageRepository;
+    private readonly ICurrentUserService _currentUserService;
 
     public CreatePropertyHandler(
         IPropertyRepository propertyRepository,
         IOwnerRepository ownerRepository,
-        IPropertyImageRepository propertyImageRepository)
+        IPropertyImageRepository propertyImageRepository,
+        ICurrentUserService currentUserService)
     {
         _propertyRepository = propertyRepository;
         _ownerRepository = ownerRepository;
         _propertyImageRepository = propertyImageRepository;
+        _currentUserService = currentUserService;
     }
 
     public async Task<Result<Guid>> Handle(CreatePropertyCommand request, CancellationToken cancellationToken)
     {
         try
         {
-            var ownerExists = await _ownerRepository.ExistsAsync(request.OwnerId, cancellationToken);
+            // Extraer el Owner ID del token JWT
+            var ownerId = _currentUserService.OwnerIdFromToken;
+            if (!ownerId.HasValue)
+            {
+                return ResultExtensions.Unauthorized<Guid>("Owner ID not found in token");
+            }
+
+            var ownerExists = await _ownerRepository.ExistsAsync(ownerId.Value, cancellationToken);
             if (!ownerExists)
             {
-                return ResultExtensions.BadRequest<Guid>($"Owner with ID {request.OwnerId} does not exist");
+                return ResultExtensions.BadRequest<Guid>($"Owner with ID {ownerId.Value} does not exist");
             }
 
             var property = Property.Create(
@@ -39,7 +49,7 @@ public class CreatePropertyHandler : IRequestHandler<CreatePropertyCommand, Resu
                 request.Price,
                 request.Size,
                 request.Year,
-                request.OwnerId
+                ownerId.Value
             );
 
             var propertyId = await _propertyRepository.AddAsync(property, cancellationToken);

@@ -10,6 +10,5 @@ public record CreatePropertyCommand(
     decimal Price,
     decimal Size,
     int Year,
-    Guid OwnerId,
     List<string>? Images = null
 ) : IRequest<Result<Guid>>;

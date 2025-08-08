@@ -57,7 +57,7 @@ public class DatabaseSeeder : IDatabaseSeeder
                 await SeedPropertiesAsync(cancellationToken);
             }
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             throw;
         }

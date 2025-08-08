@@ -3,28 +3,23 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Million.Application;
 using Million.Application.Common.Interfaces;
-using Million.Api.Services;
 using Million.Infrastructure;
 using Million.Infrastructure.Common;
 using Million.Infrastructure.Data.Seeders;
 using Million.Api.Middleware;
+using Million.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllers();
 
-// Add Application layer
 builder.Services.AddApplication();
 
-// Add Infrastructure layer
 builder.Services.AddInfrastructure(builder.Configuration);
 
-// Add API services
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
-// Configure JWT Authentication
 var jwtSettings = new JwtSettings();
 builder.Configuration.GetSection(JwtSettings.SectionName).Bind(jwtSettings);
 
@@ -46,10 +41,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-// Add Application layer
 builder.Services.AddApplication();
 
-// Add Infrastructure layer
 builder.Services.AddInfrastructure(builder.Configuration);
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -68,7 +61,6 @@ builder.Services.AddSwaggerGen(c =>
         }
     });
     
-    // Configurar JWT Authentication en Swagger
     c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
     {
         Description = "JWT Authorization header using the Bearer scheme. Enter 'Bearer' [space] and then your token in the text input below.",
@@ -93,7 +85,6 @@ builder.Services.AddSwaggerGen(c =>
         }
     });
     
-    // Configurar para generar documentación desde XML comments
     var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     if (File.Exists(xmlPath))
@@ -104,13 +95,10 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// Add global exception handling middleware
 app.UseGlobalExceptionHandling();
 
-// Seed the database
 await SeedDatabaseAsync(app);
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -119,7 +107,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Configurar archivos estáticos para servir imágenes
 app.UseStaticFiles();
 
 app.UseAuthentication();
@@ -137,11 +124,11 @@ static async Task SeedDatabaseAsync(WebApplication app)
     try
     {
         await seeder.SeedAsync();
-        Console.WriteLine("✅ Database seeded successfully!");
+        Console.WriteLine("Semilla de base de datos completada exitosamente.");
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"❌ Error seeding database: {ex.Message}");
+        Console.WriteLine($"Error al sembrar la base de datos: {ex.Message}");
         throw;
     }
 }

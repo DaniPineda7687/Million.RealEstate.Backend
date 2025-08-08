@@ -1,10 +1,10 @@
 namespace Million.Application.Properties.DTOs;
 
 public record CreatePropertyDto(
-    Guid OwnerId,
     string Name,
+    string Description,
     string Address,
     decimal Price,
-    string CodeInternal,
+    decimal Size,
     int Year
 );

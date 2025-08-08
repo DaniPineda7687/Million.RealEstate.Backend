@@ -10,24 +10,40 @@ public class AddPropertyImageHandler : IRequestHandler<AddPropertyImageCommand, 
 {
     private readonly IPropertyImageRepository _propertyImageRepository;
     private readonly IPropertyRepository _propertyRepository;
+    private readonly ICurrentUserService _currentUserService;
 
     public AddPropertyImageHandler(
         IPropertyImageRepository propertyImageRepository,
-        IPropertyRepository propertyRepository)
+        IPropertyRepository propertyRepository,
+        ICurrentUserService currentUserService)
     {
         _propertyImageRepository = propertyImageRepository;
         _propertyRepository = propertyRepository;
+        _currentUserService = currentUserService;
     }
 
     public async Task<Result<Guid>> Handle(AddPropertyImageCommand request, CancellationToken cancellationToken)
     {
         try
-        {            
+        {
+            // Extraer el Owner ID del token JWT
+            var ownerId = _currentUserService.OwnerIdFromToken;
+            if (!ownerId.HasValue)
+            {
+                return ResultExtensions.Unauthorized<Guid>("Owner ID not found in token");
+            }
+
             // Verificar que la propiedad existe
             var property = await _propertyRepository.GetByIdAsync(request.PropertyId);
             if (property == null)
             {
                 return ResultExtensions.NotFound<Guid>($"Property with ID {request.PropertyId} not found");
+            }
+
+            // Verificar que el usuario es el owner de la propiedad
+            if (property.OwnerId != ownerId.Value)
+            {
+                return ResultExtensions.Forbidden<Guid>("You can only add images to your own properties");
             }
 
             var propertyImage = PropertyImage.Create(

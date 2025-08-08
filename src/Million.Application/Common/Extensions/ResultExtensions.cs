@@ -13,55 +13,51 @@ public static class ResultExtensions
         public const string InternalServerError = nameof(InternalServerError);
     }
 
-    public static Result<T> Unauthorized<T>(string message = "Unauthorized")
+    public static Result<T> WithError<T>(string message, int statusCode, string errorType)
     {
-        return Result.Fail(new Error(message).WithMetadata("StatusCode", 401).WithMetadata("ErrorType", ErrorTypes.Unauthorized));
+        return Result.Fail(new Error(message)
+            .WithMetadata("StatusCode", statusCode)
+            .WithMetadata("ErrorType", errorType));
     }
 
-    public static Result<T> NotFound<T>(string message = "Not found")
+    public static Result WithError(string message, int statusCode, string errorType)
     {
-        return Result.Fail(new Error(message).WithMetadata("StatusCode", 404).WithMetadata("ErrorType", ErrorTypes.NotFound));
+        return Result.Fail(new Error(message)
+            .WithMetadata("StatusCode", statusCode)
+            .WithMetadata("ErrorType", errorType));
     }
 
-    public static Result<T> BadRequest<T>(string message = "Bad request")
-    {
-        return Result.Fail(new Error(message).WithMetadata("StatusCode", 400).WithMetadata("ErrorType", ErrorTypes.BadRequest));
-    }
+    public static Result<T> Unauthorized<T>(string message = "Unauthorized") => 
+        WithError<T>(message, 401, ErrorTypes.Unauthorized);
 
-    public static Result<T> Forbidden<T>(string message = "Forbidden")
-    {
-        return Result.Fail(new Error(message).WithMetadata("StatusCode", 403).WithMetadata("ErrorType", ErrorTypes.Forbidden));
-    }
+    public static Result Unauthorized(string message = "Unauthorized") => 
+        WithError(message, 401, ErrorTypes.Unauthorized);
 
-    public static Result<T> InternalServerError<T>(string message = "Internal server error")
-    {
-        return Result.Fail(new Error(message).WithMetadata("StatusCode", 500).WithMetadata("ErrorType", ErrorTypes.InternalServerError));
-    }
+    public static Result<T> NotFound<T>(string message = "Not found") => 
+        WithError<T>(message, 404, ErrorTypes.NotFound);
 
-    public static int GetStatusCode<T>(this Result<T> result)
-    {
-        if (result.IsSuccess) return 200;
+    public static Result NotFound(string message = "Not found") => 
+        WithError(message, 404, ErrorTypes.NotFound);
 
-        var firstError = result.Errors.FirstOrDefault();
-        if (firstError?.Metadata.TryGetValue("StatusCode", out var statusCode) == true)
-        {
-            return (int)statusCode;
-        }
+    public static Result<T> BadRequest<T>(string message = "Bad request") => 
+        WithError<T>(message, 400, ErrorTypes.BadRequest);
 
-        return firstError?.Metadata.TryGetValue("ErrorType", out var errorType) == true
-            ? errorType.ToString() switch
-            {
-                ErrorTypes.Unauthorized => 401,
-                ErrorTypes.NotFound => 404,
-                ErrorTypes.BadRequest => 400,
-                ErrorTypes.Forbidden => 403,
-                ErrorTypes.InternalServerError => 500,
-                _ => 400
-            }
-            : 400;
-    }
+    public static Result BadRequest(string message = "Bad request") => 
+        WithError(message, 400, ErrorTypes.BadRequest);
 
-    public static int GetStatusCode(this Result result)
+    public static Result<T> Forbidden<T>(string message = "Forbidden") => 
+        WithError<T>(message, 403, ErrorTypes.Forbidden);
+
+    public static Result Forbidden(string message = "Forbidden") => 
+        WithError(message, 403, ErrorTypes.Forbidden);
+
+    public static Result<T> InternalServerError<T>(string message = "Internal server error") => 
+        WithError<T>(message, 500, ErrorTypes.InternalServerError);
+
+    public static Result InternalServerError(string message = "Internal server error") => 
+        WithError(message, 500, ErrorTypes.InternalServerError);
+
+    public static int GetStatusCode(this ResultBase result)
     {
         if (result.IsSuccess) return 200;
 
@@ -84,12 +80,7 @@ public static class ResultExtensions
             : 400;
     }
 
-    public static string GetFirstErrorMessage<T>(this Result<T> result)
-    {
-        return result.Errors.FirstOrDefault()?.Message ?? "An error occurred";
-    }
-
-    public static string GetFirstErrorMessage(this Result result)
+    public static string GetFirstErrorMessage(this ResultBase result)
     {
         return result.Errors.FirstOrDefault()?.Message ?? "An error occurred";
     }

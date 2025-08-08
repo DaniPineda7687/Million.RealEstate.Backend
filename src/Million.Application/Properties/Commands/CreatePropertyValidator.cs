@@ -39,9 +39,5 @@ public class CreatePropertyValidator : AbstractValidator<CreatePropertyCommand>
             .WithMessage("Year must be greater than 1800")
             .LessThanOrEqualTo(DateTime.Now.Year + 5)
             .WithMessage($"Year cannot be more than 5 years in the future");
-
-        RuleFor(x => x.OwnerId)
-            .NotEmpty()
-            .WithMessage("Owner ID is required");
     }
 }
