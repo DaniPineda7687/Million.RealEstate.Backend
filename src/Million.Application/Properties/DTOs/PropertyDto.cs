@@ -11,5 +11,5 @@ public record PropertyDto(
     string CodeInternal,
     int Year,
     DateTime Created,
-    string? PrimaryImage
+    IEnumerable<PropertyImageDto> Images
 );

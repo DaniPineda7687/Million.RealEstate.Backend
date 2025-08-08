@@ -12,7 +12,7 @@ public class LocalFileService : IFileService
     public LocalFileService(IConfiguration configuration)
     {
         _uploadsPath = configuration["FileStorage:UploadsPath"] ?? "wwwroot/uploads";
-        _baseUrl = configuration["FileStorage:BaseUrl"] ?? "https://localhost:5233";
+        _baseUrl = configuration["FileStorage:BaseUrl"] ?? "http://localhost:5233";
         
         Directory.CreateDirectory(_uploadsPath);
     }

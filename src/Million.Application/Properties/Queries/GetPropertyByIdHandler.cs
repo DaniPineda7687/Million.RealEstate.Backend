@@ -46,6 +46,7 @@ public class GetPropertyByIdHandler : IRequestHandler<GetPropertyByIdQuery, Resu
                 property.OwnerId,
                 owner?.Name ?? "Unknown",
                 property.Name,
+                property.Description,
                 property.Address,
                 property.Price,
                 property.CodeInternal,

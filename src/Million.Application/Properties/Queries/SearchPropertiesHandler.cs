@@ -3,6 +3,7 @@ using Million.Application.Common.Interfaces;
 using Million.Application.Common.Models;
 using Million.Application.Properties.DTOs;
 using FluentResults;
+using Mapster;
 
 namespace Million.Application.Properties.Queries;
 
@@ -45,7 +46,7 @@ public class SearchPropertiesHandler : IRequestHandler<SearchPropertiesQuery, Re
             foreach (var property in properties)
             {
                 var owner = await _ownerRepository.GetByIdAsync(property.OwnerId, cancellationToken);
-                var primaryImage = await _propertyImageRepository.GetFirstEnabledByPropertyIdAsync(property.Id, cancellationToken);
+                var images = await _propertyImageRepository.GetByPropertyIdAsync(property.Id, cancellationToken);
 
                 result.Add(new PropertyDto(
                     property.Id,
@@ -58,7 +59,7 @@ public class SearchPropertiesHandler : IRequestHandler<SearchPropertiesQuery, Re
                     property.CodeInternal,
                     property.Year,
                     property.Created,
-                    primaryImage?.File
+                    images.Adapt<IEnumerable<PropertyImageDto>>()
                 ));
             }
 

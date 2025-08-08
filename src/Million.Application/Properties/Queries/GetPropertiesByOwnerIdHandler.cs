@@ -11,13 +11,16 @@ public class GetPropertiesByOwnerIdHandler : IRequestHandler<GetPropertiesByOwne
 {
     private readonly IPropertyRepository _propertyRepository;
     private readonly IOwnerRepository _ownerRepository;
+    private readonly IPropertyImageRepository _propertyImageRepository;
 
     public GetPropertiesByOwnerIdHandler(
         IPropertyRepository propertyRepository,
-        IOwnerRepository ownerRepository)
+        IOwnerRepository ownerRepository,
+        IPropertyImageRepository propertyImageRepository)
     {
         _propertyRepository = propertyRepository;
         _ownerRepository = ownerRepository;
+        _propertyImageRepository = propertyImageRepository;
     }
 
     public async Task<Result<IEnumerable<PropertyDto>>> Handle(GetPropertiesByOwnerIdQuery request, CancellationToken cancellationToken)
@@ -32,9 +35,28 @@ public class GetPropertiesByOwnerIdHandler : IRequestHandler<GetPropertiesByOwne
             }
 
             var properties = await _propertyRepository.GetByOwnerIdAsync(request.OwnerId, cancellationToken);
-            var propertyDtos = properties.Adapt<IEnumerable<PropertyDto>>();
+            var result = new List<PropertyDto>();
+
+            foreach (var property in properties)
+            {
+                var images = await _propertyImageRepository.GetByPropertyIdAsync(property.Id, cancellationToken);
+
+                result.Add(new PropertyDto(
+                    property.Id,
+                    property.OwnerId,
+                    owner.Name,
+                    property.Name,
+                    property.Description,
+                    property.Address,
+                    property.Price,
+                    property.CodeInternal,
+                    property.Year,
+                    property.Created,
+                    images.Adapt<IEnumerable<PropertyImageDto>>()
+                ));
+            }
             
-            return Result.Ok(propertyDtos);
+            return Result.Ok(result.AsEnumerable());
         }
         catch (Exception ex)
         {

@@ -50,12 +50,6 @@ public class UpdatePropertyHandler : IRequestHandler<UpdatePropertyCommand, Resu
             );
 
             var updated = await _propertyRepository.UpdateAsync(property, cancellationToken);
-            
-            if (!updated)
-            {
-                return Result.Fail("Failed to update property");
-            }
-
             return Result.Ok();
         }
         catch (Exception ex)

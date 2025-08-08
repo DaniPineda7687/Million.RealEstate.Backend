@@ -5,6 +5,7 @@ public record PropertyDetailDto(
     Guid OwnerId,
     string OwnerName,
     string Name,
+    string Description,
     string Address,
     decimal Price,
     string CodeInternal,

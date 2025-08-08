@@ -11,6 +11,7 @@ public static class ResultExtensions
         public const string BadRequest = nameof(BadRequest);
         public const string Forbidden = nameof(Forbidden);
         public const string InternalServerError = nameof(InternalServerError);
+        public const string ValidationError = nameof(ValidationError);
     }
 
     public static Result<T> WithError<T>(string message, int statusCode, string errorType)
@@ -57,6 +58,22 @@ public static class ResultExtensions
     public static Result InternalServerError(string message = "Internal server error") => 
         WithError(message, 500, ErrorTypes.InternalServerError);
 
+    public static Result<T> ValidationError<T>(string message) => 
+        WithError<T>(message, 400, ErrorTypes.ValidationError);
+
+    public static Result ValidationError(string message) => 
+        WithError(message, 400, ErrorTypes.ValidationError);
+
+    public static Result<T> ValidationError<T>(IEnumerable<string> errors) => 
+        Result.Fail<T>(errors.Select(error => new Error(error)
+            .WithMetadata("StatusCode", 400)
+            .WithMetadata("ErrorType", ErrorTypes.ValidationError)));
+
+    public static Result ValidationError(IEnumerable<string> errors) => 
+        Result.Fail(errors.Select(error => new Error(error)
+            .WithMetadata("StatusCode", 400)
+            .WithMetadata("ErrorType", ErrorTypes.ValidationError)));
+
     public static int GetStatusCode(this ResultBase result)
     {
         if (result.IsSuccess) return 200;
@@ -75,6 +92,7 @@ public static class ResultExtensions
                 ErrorTypes.BadRequest => 400,
                 ErrorTypes.Forbidden => 403,
                 ErrorTypes.InternalServerError => 500,
+                ErrorTypes.ValidationError => 400,
                 _ => 400
             }
             : 400;
@@ -82,6 +100,18 @@ public static class ResultExtensions
 
     public static string GetFirstErrorMessage(this ResultBase result)
     {
-        return result.Errors.FirstOrDefault()?.Message ?? "An error occurred";
+        if (!result.Errors.Any()) return "An error occurred";
+        
+        var validationErrors = result.Errors
+            .Where(e => e.Metadata.ContainsKey("ErrorType") && 
+                       e.Metadata["ErrorType"].ToString() == ErrorTypes.ValidationError)
+            .ToList();
+            
+        if (validationErrors.Count > 1)
+        {
+            return string.Join("; ", validationErrors.Select(e => e.Message));
+        }
+        
+        return result.Errors.First().Message;
     }
 }

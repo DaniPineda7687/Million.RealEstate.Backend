@@ -22,13 +22,14 @@ public static class RegisterMappings
             .Map(dest => dest.Id, src => src.Id)
             .Map(dest => dest.OwnerId, src => src.OwnerId)
             .Map(dest => dest.Name, src => src.Name)
+            .Map(dest => dest.Description, src => src.Description)
             .Map(dest => dest.Address, src => src.Address)
             .Map(dest => dest.Price, src => src.Price)
             .Map(dest => dest.CodeInternal, src => src.CodeInternal)
             .Map(dest => dest.Year, src => src.Year)
             .Map(dest => dest.Created, src => src.Created)
             .Map(dest => dest.OwnerName, src => "")
-            .Map(dest => dest.PrimaryImage, src => "");
+            .Map(dest => dest.Images, src => new List<PropertyImageDto>());
 
         TypeAdapterConfig<PropertyImage, PropertyImageDto>
             .NewConfig()
