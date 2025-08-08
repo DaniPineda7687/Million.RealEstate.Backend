@@ -7,6 +7,7 @@ public interface IPropertyRepository
 {
     Task<Property?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task<IEnumerable<Property>> GetAllAsync(CancellationToken cancellationToken = default);
+    Task<IEnumerable<Property>> GetByOwnerIdAsync(Guid ownerId, CancellationToken cancellationToken = default);
     Task<IEnumerable<Property>> SearchAsync(
         string? name = null, 
         string? address = null, 

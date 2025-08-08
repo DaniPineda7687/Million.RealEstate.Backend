@@ -114,6 +114,39 @@ public class PropertiesController : ControllerBase
     }
 
     /// <summary>
+    /// Obtener todas las propiedades de un propietario específico
+    /// </summary>
+    /// <param name="ownerId">ID del propietario</param>
+    /// <returns>Lista de propiedades del propietario</returns>
+    [HttpGet("owner/{ownerId:guid}")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(IEnumerable<PropertyDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IEnumerable<PropertyDto>>> GetPropertiesByOwnerId(Guid ownerId)
+    {
+        var query = new GetPropertiesByOwnerIdQuery(ownerId);
+        var result = await _mediator.Send(query);
+        
+        if (result.IsFailed)
+        {
+            var statusCode = result.GetStatusCode();
+            return StatusCode(statusCode, new
+            {
+                success = false,
+                error = result.GetFirstErrorMessage(),
+                statusCode = statusCode
+            });
+        }
+
+        return Ok(new
+        {
+            success = true,
+            data = result.Value,
+            statusCode = 200
+        });
+    }
+
+    /// <summary>
     /// Crear una nueva propiedad
     /// </summary>
     /// <param name="command">Datos de la propiedad</param>

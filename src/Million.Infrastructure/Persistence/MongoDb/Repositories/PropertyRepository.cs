@@ -21,6 +21,12 @@ public class PropertyRepository : BaseRepository<Property>, IPropertyRepository
         return await base.GetByIdAsync(id, cancellationToken);
     }
 
+    public async Task<IEnumerable<Property>> GetByOwnerIdAsync(Guid ownerId, CancellationToken cancellationToken = default)
+    {
+        var filter = Builders<Property>.Filter.Eq(p => p.OwnerId, ownerId);
+        return await _collection.Find(filter).ToListAsync(cancellationToken);
+    }
+
     public async Task<IEnumerable<Property>> SearchAsync(
         string? name = null, 
         string? address = null, 
